@@ -1,0 +1,130 @@
+{
+  "info": {
+    "name": "DeliveryApp API",
+    "description": "Colección completa de endpoints del sistema de delivery",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "token", "value": "" },
+    { "key": "baseUrl", "value": "http://localhost" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth (8081)",
+      "item": [
+        {
+          "name": "Login Cliente",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "var json = pm.response.json();",
+            "pm.collectionVariables.set('token', json.token);"
+          ]}}],
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}:8081/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"cliente@gmail.com\",\"password\":\"Admin1234!\"}" }
+          }
+        },
+        {
+          "name": "Login Restaurante",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}:8081/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"restaurante@gmail.com\",\"password\":\"Admin1234!\"}" }
+          }
+        },
+        {
+          "name": "Login Repartidor",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}:8081/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"repartidor@gmail.com\",\"password\":\"Admin1234!\"}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Restaurants (8083)",
+      "item": [
+        { "name": "Listar Restaurantes Abiertos", "request": { "method": "GET", "url": "{{baseUrl}}:8083/api/restaurants/abiertos" }},
+        { "name": "Ver Restaurante", "request": { "method": "GET", "url": "{{baseUrl}}:8083/api/restaurants/1" }}
+      ]
+    },
+    {
+      "name": "3. Menu (8084)",
+      "item": [
+        { "name": "Ver Menú Restaurante 1", "request": { "method": "GET", "url": "{{baseUrl}}:8084/api/menu/restaurant/1/disponibles" }}
+      ]
+    },
+    {
+      "name": "4. Cart (8085)",
+      "item": [
+        {
+          "name": "Agregar al carrito",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}:8085/api/cart/1/items",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"menuItemId\":1,\"cantidad\":2,\"notasEspeciales\":\"sin cebolla\"}" }
+          }
+        },
+        { "name": "Ver carrito", "request": { "method": "GET", "url": "{{baseUrl}}:8085/api/cart/1", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }}
+      ]
+    },
+    {
+      "name": "5. Orders (8086)",
+      "item": [
+        {
+          "name": "Crear pedido",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}:8086/api/orders?costoEnvio=2500",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"clienteId\":1,\"restaurantId\":1,\"direccionEntrega\":\"Av. Providencia 123\",\"latitudEntrega\":-33.4263,\"longitudEntrega\":-70.6157,\"notasCliente\":\"Tocar timbre\",\"items\":[{\"menuItemId\":1,\"nombreProducto\":\"Hamburguesa Clásica\",\"cantidad\":2,\"precioUnitario\":6500}]}" }
+          }
+        },
+        { "name": "Ver pedido", "request": { "method": "GET", "url": "{{baseUrl}}:8086/api/orders/1", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }},
+        { "name": "Restaurante: Aceptar pedido", "request": { "method": "PATCH", "url": "{{baseUrl}}:8086/api/orders/1/aceptar", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }},
+        { "name": "Restaurante: Marcar listo", "request": { "method": "PATCH", "url": "{{baseUrl}}:8086/api/orders/1/listo", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }},
+        { "name": "Repartidor: En camino", "request": { "method": "PATCH", "url": "{{baseUrl}}:8086/api/orders/1/en-camino", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }},
+        { "name": "Repartidor: Entregado", "request": { "method": "PATCH", "url": "{{baseUrl}}:8086/api/orders/1/entregado", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }}
+      ]
+    },
+    {
+      "name": "6. Tracking (8089)",
+      "item": [
+        {
+          "name": "Actualizar ubicación repartidor",
+          "request": {
+            "method": "PATCH", "url": "{{baseUrl}}:8089/api/tracking/order/1/ubicacion",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"latitud\":-33.4280,\"longitud\":-70.6180}" }
+          }
+        },
+        { "name": "Ver tracking", "request": { "method": "GET", "url": "{{baseUrl}}:8089/api/tracking/order/1", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }] }}
+      ]
+    },
+    {
+      "name": "7. Reviews (8091)",
+      "item": [
+        {
+          "name": "Calificar pedido",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}:8091/api/reviews",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"orderId\":1,\"clienteId\":1,\"restaurantId\":1,\"repartidorId\":1,\"calificacionRestaurante\":5,\"calificacionRepartidor\":5,\"comentario\":\"Excelente servicio\"}" }
+          }
+        }
+      ]
+    }
+  ]
+}

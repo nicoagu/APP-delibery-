@@ -1,0 +1,11 @@
+target/
+*.class
+logs/
+*.log
+.idea/
+*.iml
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+*.pid
